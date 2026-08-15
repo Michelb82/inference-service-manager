@@ -1,0 +1,77 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ isCreate ? 'Create User' : 'Edit User' }} — ISM{% endblock %}
+
+{% block body %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h1 class="h4 mb-3">{{ isCreate ? 'Create user' : 'Edit user' }}</h1>
+                <form method="post">
+                    <input type="hidden" name="_token" value="{{ csrf_token('user_form') }}">
+                    <div class="mb-3">
+                        <label class="form-label">Username</label>
+                        {% if isCreate %}
+                            <input type="text" class="form-control" name="username" required>
+                        {% else %}
+                            <input type="text" class="form-control" value="{{ user.username }}" disabled>
+                        {% endif %}
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">First name</label>
+                            <input type="text" class="form-control" name="first_name" value="{{ user.first_name ?? '' }}">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Last name</label>
+                            <input type="text" class="form-control" name="last_name" value="{{ user.last_name ?? '' }}">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" class="form-control" name="email" value="{{ user.email ?? '' }}">
+                    </div>
+                    {% if isCreate %}
+                        <div class="mb-3">
+                            <label class="form-label">Password</label>
+                            <input type="password" class="form-control" name="password">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Repeat password</label>
+                            <input type="password" class="form-control" name="password_repeat">
+                        </div>
+                    {% else %}
+                        <div class="mb-3">
+                            <label class="form-label">New password (optional)</label>
+                            <input type="password" class="form-control" name="password">
+                        </div>
+                    {% endif %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary">{{ isCreate ? 'Create' : 'Save' }}</button>
+                        <a href="{{ path('admin_users_index') }}" class="btn btn-outline-secondary">Cancel</a>
+                    </div>
+                </form>
+
+                {% if not isCreate %}
+                <hr>
+                <h2 class="h5">Admin password reset</h2>
+                <form method="post">
+                    <input type="hidden" name="action" value="reset_password">
+                    <input type="hidden" name="_token" value="{{ csrf_token('admin_reset_password') }}">
+                    <div class="mb-3">
+                        <label class="form-label">New password</label>
+                        <input type="password" class="form-control" name="new_password" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Repeat password</label>
+                        <input type="password" class="form-control" name="new_password_repeat" required>
+                    </div>
+                    <button type="submit" class="btn btn-warning">Reset password</button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

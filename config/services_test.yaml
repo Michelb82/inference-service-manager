@@ -1,0 +1,4 @@
+services:
+    Doctrine\DBAL\Connection:
+        public: true
+        alias: doctrine.dbal.default_connection

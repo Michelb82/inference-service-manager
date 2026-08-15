@@ -1,0 +1,42 @@
+parameters:
+    env(OPENTEL): 'false'
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/Domain/'
+            - '../src/Kernel.php'
+
+    App\Controllers\:
+        resource: '../src/Controllers/'
+        tags: ['controller.service_arguments']
+
+    App\Application\:
+        resource: '../src/Application/'
+
+    App\Infrastructure\:
+        resource: '../src/Infrastructure/'
+
+    App\Domain\Identity\Infrastructure\:
+        resource: '../src/Domain/Identity/Infrastructure/'
+
+    App\Domain\Customer\Infrastructure\:
+        resource: '../src/Domain/Customer/Infrastructure/'
+
+    App\Domain\Identity\IdentityRepositoryInterface:
+        alias: App\Domain\Identity\Infrastructure\PdoIdentityRepository
+
+    App\Domain\Customer\CustomerRepositoryInterface:
+        alias: App\Domain\Customer\Infrastructure\PdoCustomerRepository
+
+    Doctrine\DBAL\Connection: '@doctrine.dbal.default_connection'
+
+    App\Infrastructure\Telemetry\OpenTelemetryBootstrap:
+        arguments:
+            $enabled: '%env(bool:OPENTEL)%'
+            $appEnv: '%kernel.environment%'

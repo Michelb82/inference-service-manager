@@ -1,0 +1,50 @@
+services:
+  ism-postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ism}
+      POSTGRES_USER: ${POSTGRES_USER:-ism}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ism}
+    volumes:
+      - ism-postgres-data:/var/lib/postgresql/data
+      - ./docker/postgres/init-test-db.sh:/docker-entrypoint-initdb.d/init-test-db.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ism} -d ${POSTGRES_DB:-ism}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  ism-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    environment:
+      APP_ENV: ${APP_ENV:-dev}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-ism}:${POSTGRES_PASSWORD:-ism}@ism-postgres:5432/${POSTGRES_DB:-ism}?serverVersion=16&charset=utf8
+      MAILER_DSN: ${MAILER_DSN:-smtp://ism-mailpit:1025}
+      OPENTEL: ${OPENTEL:-false}
+    volumes:
+      - .:/app
+    depends_on:
+      ism-postgres:
+        condition: service_healthy
+      ism-mailpit:
+        condition: service_started
+
+  ism-nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "${ISM_HTTP_PORT:-8080}:8080"
+    volumes:
+      - .:/app:ro
+      - ./docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - ism-app
+
+  ism-mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "${ISM_MAILPIT_UI_PORT:-8025}:8025"
+
+volumes:
+  ism-postgres-data:
